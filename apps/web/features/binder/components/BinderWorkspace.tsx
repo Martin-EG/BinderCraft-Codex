@@ -5,6 +5,8 @@ import React, { useState } from 'react';
 import type { CatalogCard } from '@bindercraft/catalog';
 
 import { CatalogSearch } from '../../catalog/components/CatalogSearch';
+import { CardImageUploader } from '../../catalog/components/CardImageUploader';
+import { useCardImageOverrides } from '../../catalog/hooks/useCardImageOverrides';
 import { useBinderPlacements } from '../hooks/useBinderPlacements';
 import { BinderTemplatePicker } from './BinderTemplatePicker';
 import { FaceButton, FaceSwitcher, HistoryButton, HistoryControls, PocketButton, PocketGrid, PocketImage, RemoveButton, SaveStatus, SelectedCard, Workspace, WorkspaceHeading } from './BinderWorkspace.styles';
@@ -14,6 +16,7 @@ export function BinderWorkspace() {
   const [leafCount, setLeafCount] = useState(1);
   const [selectedCard, setSelectedCard] = useState<CatalogCard | null>(null);
   const [selectedPlacementId, setSelectedPlacementId] = useState<string | null>(null);
+  const { images, saveImage } = useCardImageOverrides();
   const { activeFace, binder, canRedo, canUndo, moveCard, placeSelectedCard, placementByPocket, redo, removeCard, setActiveFaceIndex, storageStatus, undo } = useBinderPlacements(templateKey, leafCount);
 
   const handleCreateBinder = (nextTemplateKey: string, nextLeafCount: number) => {
@@ -41,8 +44,14 @@ export function BinderWorkspace() {
   };
 
   const handleCardSelected = (card: CatalogCard) => {
-    setSelectedCard(card);
+    setSelectedCard({ ...card, imageUrl: images[card.id] ?? card.imageUrl });
     setSelectedPlacementId(null);
+  };
+
+  const handleImageReady = (imageDataUrl: string) => {
+    if (!selectedCard) return;
+    saveImage(selectedCard.id, imageDataUrl);
+    setSelectedCard((current) => current ? { ...current, imageUrl: imageDataUrl } : current);
   };
 
   const handleRemove = () => {
@@ -73,6 +82,7 @@ export function BinderWorkspace() {
         <HistoryButton disabled={!canRedo} onClick={redo} type="button">Rehacer</HistoryButton>
       </HistoryControls>
       <CatalogSearch onSelectCard={handleCardSelected} />
+      {selectedCard ? <CardImageUploader cardName={selectedCard.name} onImageReady={handleImageReady} /> : null}
       {selectedPlacementId ? <RemoveButton onClick={handleRemove} type="button">Eliminar colocación</RemoveButton> : null}
       <PocketGrid $columns={binder.template.columns} aria-label={`Bolsillos de la cara ${activeFace.side}`}>
         {Array.from({ length: binder.template.columns * binder.template.rows }, (_, index) => {
