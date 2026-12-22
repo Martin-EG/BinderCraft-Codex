@@ -4,6 +4,7 @@ export interface CatalogCard {
   providerCardId: string;
   name: string;
   setId?: string;
+  setName?: string;
   collectorNumber?: string;
   imageUrl?: string;
 }
@@ -32,6 +33,13 @@ interface TcgDexCardBrief {
   localId: string;
   name: string;
   image?: string;
+}
+
+interface TcgDexCardDetail extends TcgDexCardBrief {
+  set?: {
+    id: string;
+    name: string;
+  };
 }
 
 interface TcgDexCatalogOptions {
@@ -66,13 +74,30 @@ export class TcgDexCatalogProvider implements CatalogProvider {
     if (!response.ok) throw new Error(`TCGdex request failed with status ${response.status}.`);
 
     const cards = (await response.json()) as TcgDexCardBrief[];
-    const normalizedCards = cards.map(normalizeTcgDexCard).filter((card) => !query.setId || card.setId === query.setId);
+    const normalizedCards = await Promise.all(cards.map((card) => this.normalizeCard(card, language)));
+    const filteredCards = normalizedCards.filter((card) => !query.setId || card.setId === query.setId);
 
-    return { cards: normalizedCards, page, pageSize };
+    return { cards: filteredCards, page, pageSize };
+  }
+
+  private async normalizeCard(card: TcgDexCardBrief, language: string): Promise<CatalogCard> {
+    try {
+      const response = await this.fetcher(`${this.baseUrl}/${language}/cards/${card.id}`);
+      if (response.ok) {
+        const detail = await response.json();
+        if (detail && !Array.isArray(detail)) {
+          return normalizeTcgDexCard({ ...card, ...(detail as TcgDexCardDetail), image: detail.image ?? card.image });
+        }
+      }
+    } catch {
+      return normalizeTcgDexCard(card);
+    }
+
+    return normalizeTcgDexCard(card);
   }
 }
 
-function normalizeTcgDexCard(card: TcgDexCardBrief): CatalogCard {
+function normalizeTcgDexCard(card: TcgDexCardBrief | TcgDexCardDetail): CatalogCard {
   const separatorIndex = card.id.indexOf('-');
   const setId = separatorIndex > 0 ? card.id.slice(0, separatorIndex) : undefined;
 
@@ -82,6 +107,7 @@ function normalizeTcgDexCard(card: TcgDexCardBrief): CatalogCard {
     providerCardId: card.id,
     name: card.name,
     setId,
+    setName: 'set' in card ? card.set?.name : undefined,
     collectorNumber: card.localId,
     imageUrl: card.image ? `${card.image}/high.webp` : undefined,
   };

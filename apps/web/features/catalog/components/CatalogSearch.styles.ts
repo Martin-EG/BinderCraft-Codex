@@ -78,6 +78,19 @@ export const CardImage = styled.img`
   background: ${theme.colors.background};
 `;
 
+export const CardPlaceholder = styled.span`
+  display: grid;
+  width: 3.5rem;
+  aspect-ratio: 2.5 / 3.5;
+  place-items: center;
+  border: 1px dashed ${theme.colors.border};
+  border-radius: ${theme.radius.sm};
+  background: ${theme.colors.background};
+  color: ${theme.colors.textSecondary};
+  font-size: 0.625rem;
+  text-align: center;
+`;
+
 export const CardDetails = styled.span`
   display: grid;
   gap: ${theme.spacing.xs};

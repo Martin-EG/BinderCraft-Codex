@@ -10,6 +10,7 @@ import {
   CardImage,
   CardMeta,
   CardName,
+  CardPlaceholder,
   ResultCard,
   Results,
   SearchButton,
@@ -61,10 +62,10 @@ export function CatalogSearch({ onSelectCard }: CatalogSearchProps) {
           {cards.map((card) => (
             <ResultCard key={card.id}>
               <SelectCardButton onClick={() => onSelectCard?.(card)} type="button">
-                {card.imageUrl ? <CardImage alt="" src={card.imageUrl} /> : null}
+                {card.imageUrl ? <CardImage alt="" src={card.imageUrl} /> : <CardPlaceholder aria-label="Imagen no disponible">Sin imagen</CardPlaceholder>}
                 <CardDetails>
                   <CardName>{card.name}</CardName>
-                  <CardMeta>{card.setId ?? 'Set desconocido'} · {card.collectorNumber ?? 'Sin número'}</CardMeta>
+                  <CardMeta>{card.setName ?? 'Set desconocido'}{card.setId ? ` (${card.setId})` : ''} · {card.collectorNumber ?? 'Sin número'}</CardMeta>
                 </CardDetails>
               </SelectCardButton>
             </ResultCard>

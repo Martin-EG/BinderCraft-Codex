@@ -43,4 +43,19 @@ describe('TCGdex catalog provider', () => {
     });
     await expect(failingProvider.search({})).rejects.toThrow('status 503');
   });
+
+  it('enriches cards without a brief image using card details', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async (input) => {
+      if (String(input).includes('/cards?')) {
+        return new Response(JSON.stringify([{ id: 'basep-1', localId: '1', name: 'Pikachu' }]), { status: 200 });
+      }
+
+      return new Response(JSON.stringify({ id: 'basep-1', localId: '1', name: 'Pikachu', image: 'https://assets.tcgdex.net/en/base/basep/1', set: { id: 'basep', name: 'Wizards Black Star Promos' } }), { status: 200 });
+    });
+    const provider = new TcgDexCatalogProvider({ fetcher });
+
+    await expect(provider.search({ name: 'Pikachu' })).resolves.toMatchObject({
+      cards: [{ imageUrl: 'https://assets.tcgdex.net/en/base/basep/1/high.webp', setName: 'Wizards Black Star Promos' }],
+    });
+  });
 });

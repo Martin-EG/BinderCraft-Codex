@@ -8,7 +8,7 @@ const search = vi.fn();
 
 vi.mock('../hooks/useCatalogSearch', () => ({
   useCatalogSearch: () => ({
-    cards: [{ id: 'tcgdex:base1-4', name: 'Charizard', setId: 'base1', collectorNumber: '4' }],
+    cards: [{ id: 'tcgdex:base1-4', name: 'Charizard', setId: 'base1', setName: 'Base Set', collectorNumber: '4' }],
     error: null,
     hasSearched: true,
     isLoading: false,
@@ -25,7 +25,7 @@ describe('CatalogSearch', () => {
 
     expect(search).toHaveBeenCalledWith('Charizard');
     expect(screen.getByText('Charizard')).toBeInTheDocument();
-    expect(screen.getByText('base1 · 4')).toBeInTheDocument();
+    expect(screen.getByText('Base Set (base1) · 4')).toBeInTheDocument();
   });
 
   it('emits the selected card', () => {

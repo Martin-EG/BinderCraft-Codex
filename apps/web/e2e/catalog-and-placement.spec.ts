@@ -20,3 +20,12 @@ test('changes the binder template capacity', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Bolsillo 4' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Bolsillo 5' })).toHaveCount(0);
 });
+
+test('shows a readable set name and an explicit missing-image fallback', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Nombre de la carta').fill('Pikachu');
+  await page.getByRole('button', { name: 'Buscar' }).click();
+
+  await expect(page.getByText(/Wizards Black Star Promos \(basep\)/).first()).toBeVisible();
+  await expect(page.getByLabel('Imagen no disponible').first()).toBeVisible();
+});
