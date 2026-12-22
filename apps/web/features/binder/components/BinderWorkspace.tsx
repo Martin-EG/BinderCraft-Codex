@@ -6,24 +6,51 @@ import type { CatalogCard } from '@bindercraft/catalog';
 
 import { CatalogSearch } from '../../catalog/components/CatalogSearch';
 import { useBinderPlacements } from '../hooks/useBinderPlacements';
-import { PocketButton, PocketGrid, PocketImage, SelectedCard, Workspace, WorkspaceHeading } from './BinderWorkspace.styles';
+import { PocketButton, PocketGrid, PocketImage, RemoveButton, SelectedCard, Workspace, WorkspaceHeading } from './BinderWorkspace.styles';
 
 export function BinderWorkspace() {
   const [selectedCard, setSelectedCard] = useState<CatalogCard | null>(null);
-  const { activeFace, placeSelectedCard, placementByPocket } = useBinderPlacements();
+  const [selectedPlacementId, setSelectedPlacementId] = useState<string | null>(null);
+  const { activeFace, moveCard, placeSelectedCard, placementByPocket, removeCard } = useBinderPlacements();
 
   const handlePocketClick = (pocketNumber: number) => {
-    if (!selectedCard || placementByPocket.has(pocketNumber)) return;
-    placeSelectedCard(selectedCard, activeFace.id, pocketNumber);
+    const targetPlacement = placementByPocket.get(pocketNumber);
+
+    if (selectedPlacementId) {
+      moveCard(selectedPlacementId, activeFace.id, pocketNumber);
+      setSelectedPlacementId(null);
+      return;
+    }
+
+    if (targetPlacement) {
+      setSelectedPlacementId(targetPlacement.id);
+      return;
+    }
+
+    if (selectedCard) placeSelectedCard(selectedCard, activeFace.id, pocketNumber);
+  };
+
+  const handleCardSelected = (card: CatalogCard) => {
+    setSelectedCard(card);
+    setSelectedPlacementId(null);
+  };
+
+  const handleRemove = () => {
+    if (!selectedPlacementId) return;
+    removeCard(selectedPlacementId);
+    setSelectedPlacementId(null);
   };
 
   return (
     <Workspace aria-labelledby="workspace-title">
       <WorkspaceHeading>
         <h2 id="workspace-title">Binder workspace</h2>
-        <SelectedCard>{selectedCard ? `Seleccionada: ${selectedCard.name}` : 'Selecciona una carta para colocarla'}</SelectedCard>
+        <SelectedCard>
+          {selectedPlacementId ? 'Colocación seleccionada: elige otro bolsillo para moverla o elimínala' : selectedCard ? `Carta seleccionada: ${selectedCard.name}` : 'Selecciona una carta para colocarla'}
+        </SelectedCard>
       </WorkspaceHeading>
-      <CatalogSearch onSelectCard={setSelectedCard} />
+      <CatalogSearch onSelectCard={handleCardSelected} />
+      {selectedPlacementId ? <RemoveButton onClick={handleRemove} type="button">Eliminar colocación</RemoveButton> : null}
       <PocketGrid aria-label="Bolsillos de la cara frontal">
         {Array.from({ length: 9 }, (_, index) => {
           const pocketNumber = index + 1;
@@ -34,6 +61,7 @@ export function BinderWorkspace() {
           return (
             <PocketButton
               $occupied={isOccupied}
+              $selected={placement?.id === selectedPlacementId}
               aria-label={`Bolsillo ${pocketNumber}${isOccupied ? ', ocupado' : ''}`}
               disabled={!selectedCard || isOccupied}
               key={pocketNumber}

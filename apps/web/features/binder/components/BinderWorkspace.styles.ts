@@ -35,7 +35,7 @@ export const PocketGrid = styled.div`
   background: ${theme.colors.surface};
 `;
 
-export const PocketButton = styled.button<{ $occupied: boolean }>`
+export const PocketButton = styled.button<{ $occupied: boolean; $selected: boolean }>`
   display: grid;
   aspect-ratio: 2.5 / 3.5;
   place-items: center;
@@ -43,8 +43,19 @@ export const PocketButton = styled.button<{ $occupied: boolean }>`
   padding: 0;
   border: 1px solid ${theme.colors.border};
   border-radius: ${theme.radius.sm};
-  background: ${({ $occupied }) => ($occupied ? theme.colors.accent : theme.colors.background)};
-  color: ${({ $occupied }) => ($occupied ? theme.colors.accentContrast : theme.colors.textSecondary)};
+  background: ${({ $occupied, $selected }) => ($selected ? theme.colors.textPrimary : $occupied ? theme.colors.accent : theme.colors.background)};
+  color: ${({ $occupied, $selected }) => ($occupied || $selected ? theme.colors.accentContrast : theme.colors.textSecondary)};
+  cursor: pointer;
+  font-family: Arial, sans-serif;
+`;
+
+export const RemoveButton = styled.button`
+  justify-self: start;
+  padding: ${theme.spacing.sm} ${theme.spacing.md};
+  border: 1px solid ${theme.colors.border};
+  border-radius: ${theme.radius.sm};
+  background: ${theme.colors.surface};
+  color: ${theme.colors.textPrimary};
   cursor: pointer;
   font-family: Arial, sans-serif;
 `;
