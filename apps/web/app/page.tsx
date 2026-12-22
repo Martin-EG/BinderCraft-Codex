@@ -1,5 +1,6 @@
 import { pocketCount } from '@bindercraft/geometry';
 
+import { CatalogSearch } from '../features/catalog/components/CatalogSearch';
 import { BinderPreview, Eyebrow, Intro, Pocket, Shell, Title } from './page.styles';
 
 export default function HomePage() {
@@ -17,6 +18,7 @@ export default function HomePage() {
           <Pocket key={index}>{index + 1}</Pocket>
         ))}
       </BinderPreview>
+      <CatalogSearch />
     </Shell>
   );
 }

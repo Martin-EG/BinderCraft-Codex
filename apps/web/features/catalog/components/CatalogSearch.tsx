@@ -1,0 +1,67 @@
+'use client';
+
+import { FormEvent, useState } from 'react';
+
+import { useCatalogSearch } from '../hooks/useCatalogSearch';
+import {
+  CardDetails,
+  CardImage,
+  CardMeta,
+  CardName,
+  ResultCard,
+  Results,
+  SearchButton,
+  SearchForm,
+  SearchInput,
+  SearchSection,
+  StatusMessage,
+} from './CatalogSearch.styles';
+
+export function CatalogSearch() {
+  const [query, setQuery] = useState('');
+  const { cards, error, hasSearched, isLoading, search } = useCatalogSearch();
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void search(query);
+  };
+
+  const statusMessage = error
+    ? error
+    : isLoading
+      ? 'Buscando cartas…'
+      : hasSearched && cards.length === 0
+        ? 'No encontramos cartas con ese nombre.'
+        : null;
+
+  return (
+    <SearchSection aria-labelledby="catalog-title">
+      <h2 id="catalog-title">Buscar una carta</h2>
+      <SearchForm onSubmit={handleSubmit}>
+        <SearchInput
+          aria-label="Nombre de la carta"
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Ej. Charizard"
+          value={query}
+        />
+        <SearchButton disabled={isLoading || !query.trim()} type="submit">
+          Buscar
+        </SearchButton>
+      </SearchForm>
+      {statusMessage ? <StatusMessage role={error ? 'alert' : 'status'}>{statusMessage}</StatusMessage> : null}
+      {cards.length > 0 ? (
+        <Results aria-label="Resultados de cartas">
+          {cards.map((card) => (
+            <ResultCard key={card.id}>
+              {card.imageUrl ? <CardImage alt="" src={card.imageUrl} /> : null}
+              <CardDetails>
+                <CardName>{card.name}</CardName>
+                <CardMeta>{card.setId ?? 'Set desconocido'} · {card.collectorNumber ?? 'Sin número'}</CardMeta>
+              </CardDetails>
+            </ResultCard>
+          ))}
+        </Results>
+      ) : null}
+    </SearchSection>
+  );
+}

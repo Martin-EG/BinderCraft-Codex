@@ -10,6 +10,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@bindercraft/catalog':
+        specifier: workspace:*
+        version: link:../../packages/catalog
       '@bindercraft/geometry':
         specifier: workspace:*
         version: link:../../packages/geometry
