@@ -1,7 +1,7 @@
+import React from 'react';
 import { pocketCount } from '@bindercraft/geometry';
 
-import { BinderWorkspace } from '../features/binder/components/BinderWorkspace';
-import { BinderPreview, Eyebrow, Intro, Pocket, Shell, Title } from './page.styles';
+import { BinderPreview, Eyebrow, Intro, Pocket, Shell, Title, WorkspaceLink } from './page.styles';
 
 export default function HomePage() {
   const standardPocketCount = pocketCount({ columns: 3, rows: 3 });
@@ -18,7 +18,7 @@ export default function HomePage() {
           <Pocket key={index}>{index + 1}</Pocket>
         ))}
       </BinderPreview>
-      <BinderWorkspace />
+      <WorkspaceLink href="/workspace">Abrir workspace</WorkspaceLink>
     </Shell>
   );
 }

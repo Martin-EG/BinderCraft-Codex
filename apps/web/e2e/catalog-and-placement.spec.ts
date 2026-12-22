@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('searches Charizard and places the result in the binder', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/workspace');
   await page.getByLabel('Nombre de la carta').fill('Charizard');
   await page.getByRole('button', { name: 'Buscar' }).click();
 
@@ -13,7 +13,7 @@ test('searches Charizard and places the result in the binder', async ({ page }) 
 });
 
 test('changes the binder template capacity', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/workspace');
   await page.getByLabel('Template').selectOption('compact-4');
   await page.getByRole('button', { name: 'Crear binder' }).click();
 
@@ -22,7 +22,7 @@ test('changes the binder template capacity', async ({ page }) => {
 });
 
 test('shows a readable set name and an explicit missing-image fallback', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/workspace');
   await page.getByLabel('Nombre de la carta').fill('Pikachu');
   await page.getByRole('button', { name: 'Buscar' }).click();
 
@@ -31,7 +31,7 @@ test('shows a readable set name and an explicit missing-image fallback', async (
 });
 
 test('uploads a missing card image and places the card', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/workspace');
   await page.getByLabel('Nombre de la carta').fill('Pikachu');
   await page.getByRole('button', { name: 'Buscar' }).click();
   await page.getByRole('button', { name: /Pikachu.*2024sv/ }).click();
@@ -44,4 +44,16 @@ test('uploads a missing card image and places the card', async ({ page }) => {
   await expect(page.getByText('Imagen cargada')).toBeVisible();
   await page.getByRole('button', { name: 'Bolsillo 1' }).click();
   await expect(page.getByRole('button', { name: 'Bolsillo 1, ocupado' })).toBeVisible();
+});
+
+test('separates the landing and workspace routes', async ({ page }) => {
+  await page.goto('/');
+
+  await expect(page.getByRole('heading', { name: 'Collect. Arrange. Create.' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Abrir workspace' })).toHaveAttribute('href', '/workspace');
+  await expect(page.getByRole('heading', { name: 'Binder workspace' })).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'Abrir workspace' }).click();
+  await expect(page).toHaveURL(/\/workspace$/);
+  await expect(page.getByRole('heading', { name: 'Binder workspace' })).toBeVisible();
 });
