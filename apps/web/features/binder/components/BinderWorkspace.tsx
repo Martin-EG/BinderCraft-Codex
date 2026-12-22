@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import React, { useState } from 'react';
 
 import type { CatalogCard } from '@bindercraft/catalog';
 
@@ -52,7 +52,7 @@ export function BinderWorkspace() {
       </WorkspaceHeading>
       <FaceSwitcher aria-label="Seleccionar cara del binder">
         {binder.faces.slice(0, 2).map((face, index) => (
-          <FaceButton $active={face.id === activeFace.id} key={face.id} onClick={() => setActiveFaceIndex(index)} type="button">
+          <FaceButton aria-pressed={face.id === activeFace.id} $active={face.id === activeFace.id} key={face.id} onClick={() => setActiveFaceIndex(index)} type="button">
             Cara {face.side === 'front' ? 'frontal' : 'trasera'}
           </FaceButton>
         ))}

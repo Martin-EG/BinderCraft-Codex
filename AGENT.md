@@ -41,9 +41,12 @@ Read these documents before making changes:
 3. Keep domain logic, data access, hooks, components and shared UI in their
    defined boundaries.
 4. Add or update tests with every behavior change.
-5. Run the narrowest relevant validation first, then the full project checks.
-6. Do not weaken tests, lint rules or type checks to make a change pass.
-7. Preserve unrelated user changes and avoid destructive operations.
+5. Write tests before or alongside the implementation; never defer them to a
+   later change. Every component, hook and function must have its own test file,
+   and implementation and tests must be committed together.
+6. Run the narrowest relevant validation first, then the full project checks.
+7. Do not weaken tests, lint rules or type checks to make a change pass.
+8. Preserve unrelated user changes and avoid destructive operations.
 
 ## High-risk areas
 
