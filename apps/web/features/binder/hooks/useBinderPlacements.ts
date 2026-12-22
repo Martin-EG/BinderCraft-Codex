@@ -1,15 +1,40 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import type { CatalogCard } from '@bindercraft/catalog';
 import { createBinder, movePlacement, placeCard } from '@bindercraft/domain';
 import type { PocketPlacement } from '@bindercraft/domain';
 
 const binder = createBinder('demo-binder', 'My Binder', 'standard-9');
+const storageKey = `bindercraft:${binder.id}:placements`;
 
 export function useBinderPlacements() {
   const [placements, setPlacements] = useState<PocketPlacement[]>([]);
+  const [isHydrated, setIsHydrated] = useState(false);
+  const [storageStatus, setStorageStatus] = useState<'idle' | 'saved' | 'error'>('idle');
+
+  useEffect(() => {
+    try {
+      const storedPlacements = window.localStorage.getItem(storageKey);
+      if (storedPlacements) setPlacements(JSON.parse(storedPlacements) as PocketPlacement[]);
+    } catch {
+      setStorageStatus('error');
+    } finally {
+      setIsHydrated(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isHydrated) return;
+
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(placements));
+      setStorageStatus('saved');
+    } catch {
+      setStorageStatus('error');
+    }
+  }, [isHydrated, placements]);
 
   const placeSelectedCard = (card: CatalogCard, faceId: string, pocketNumber: number) => {
     const placement: PocketPlacement = {
@@ -46,5 +71,5 @@ export function useBinderPlacements() {
     [activeFace.id, placements],
   );
 
-  return { activeFace, binder, moveCard, placeSelectedCard, placementByPocket, removeCard };
+  return { activeFace, binder, moveCard, placeSelectedCard, placementByPocket, removeCard, storageStatus };
 }

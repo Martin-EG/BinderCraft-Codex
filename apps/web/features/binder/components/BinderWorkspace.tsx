@@ -6,12 +6,12 @@ import type { CatalogCard } from '@bindercraft/catalog';
 
 import { CatalogSearch } from '../../catalog/components/CatalogSearch';
 import { useBinderPlacements } from '../hooks/useBinderPlacements';
-import { PocketButton, PocketGrid, PocketImage, RemoveButton, SelectedCard, Workspace, WorkspaceHeading } from './BinderWorkspace.styles';
+import { PocketButton, PocketGrid, PocketImage, RemoveButton, SaveStatus, SelectedCard, Workspace, WorkspaceHeading } from './BinderWorkspace.styles';
 
 export function BinderWorkspace() {
   const [selectedCard, setSelectedCard] = useState<CatalogCard | null>(null);
   const [selectedPlacementId, setSelectedPlacementId] = useState<string | null>(null);
-  const { activeFace, moveCard, placeSelectedCard, placementByPocket, removeCard } = useBinderPlacements();
+  const { activeFace, moveCard, placeSelectedCard, placementByPocket, removeCard, storageStatus } = useBinderPlacements();
 
   const handlePocketClick = (pocketNumber: number) => {
     const targetPlacement = placementByPocket.get(pocketNumber);
@@ -47,6 +47,7 @@ export function BinderWorkspace() {
         <h2 id="workspace-title">Binder workspace</h2>
         <SelectedCard>
           {selectedPlacementId ? 'Colocación seleccionada: elige otro bolsillo para moverla o elimínala' : selectedCard ? `Carta seleccionada: ${selectedCard.name}` : 'Selecciona una carta para colocarla'}
+          {' '}<SaveStatus>{storageStatus === 'error' ? 'No se pudo guardar' : storageStatus === 'saved' ? 'Guardado local' : 'Preparando guardado…'}</SaveStatus>
         </SelectedCard>
       </WorkspaceHeading>
       <CatalogSearch onSelectCard={handleCardSelected} />

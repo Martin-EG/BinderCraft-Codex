@@ -24,6 +24,12 @@ export const SelectedCard = styled.p`
   font-size: 0.875rem;
 `;
 
+export const SaveStatus = styled.span`
+  color: ${theme.colors.textSecondary};
+  font-family: Arial, sans-serif;
+  font-size: 0.75rem;
+`;
+
 export const PocketGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(3, 1fr);
