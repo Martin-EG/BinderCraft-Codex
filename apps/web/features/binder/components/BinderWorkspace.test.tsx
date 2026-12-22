@@ -27,4 +27,14 @@ describe('BinderWorkspace', () => {
 
     expect(screen.getByRole('button', { name: 'Cara trasera' })).toHaveAttribute('aria-pressed', 'true');
   });
+
+  it('renders the selected template capacity', () => {
+    render(<BinderWorkspace />);
+
+    fireEvent.change(screen.getByLabelText('Template'), { target: { value: 'compact-4' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Crear binder' }));
+
+    expect(screen.getByRole('button', { name: 'Bolsillo 4' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Bolsillo 5' })).not.toBeInTheDocument();
+  });
 });

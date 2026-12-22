@@ -6,12 +6,22 @@ import type { CatalogCard } from '@bindercraft/catalog';
 
 import { CatalogSearch } from '../../catalog/components/CatalogSearch';
 import { useBinderPlacements } from '../hooks/useBinderPlacements';
+import { BinderTemplatePicker } from './BinderTemplatePicker';
 import { FaceButton, FaceSwitcher, HistoryButton, HistoryControls, PocketButton, PocketGrid, PocketImage, RemoveButton, SaveStatus, SelectedCard, Workspace, WorkspaceHeading } from './BinderWorkspace.styles';
 
 export function BinderWorkspace() {
+  const [templateKey, setTemplateKey] = useState('standard-9');
+  const [leafCount, setLeafCount] = useState(1);
   const [selectedCard, setSelectedCard] = useState<CatalogCard | null>(null);
   const [selectedPlacementId, setSelectedPlacementId] = useState<string | null>(null);
-  const { activeFace, binder, canRedo, canUndo, moveCard, placeSelectedCard, placementByPocket, redo, removeCard, setActiveFaceIndex, storageStatus, undo } = useBinderPlacements();
+  const { activeFace, binder, canRedo, canUndo, moveCard, placeSelectedCard, placementByPocket, redo, removeCard, setActiveFaceIndex, storageStatus, undo } = useBinderPlacements(templateKey, leafCount);
+
+  const handleCreateBinder = (nextTemplateKey: string, nextLeafCount: number) => {
+    setTemplateKey(nextTemplateKey);
+    setLeafCount(nextLeafCount);
+    setSelectedCard(null);
+    setSelectedPlacementId(null);
+  };
 
   const handlePocketClick = (pocketNumber: number) => {
     const targetPlacement = placementByPocket.get(pocketNumber);
@@ -50,6 +60,7 @@ export function BinderWorkspace() {
           {' '}<SaveStatus>{storageStatus === 'error' ? 'No se pudo guardar' : storageStatus === 'saved' ? 'Guardado local' : 'Preparando guardado…'}</SaveStatus>
         </SelectedCard>
       </WorkspaceHeading>
+      <BinderTemplatePicker leafCount={leafCount} onCreate={handleCreateBinder} templateKey={templateKey} />
       <FaceSwitcher aria-label="Seleccionar cara del binder">
         {binder.faces.slice(0, 2).map((face, index) => (
           <FaceButton aria-pressed={face.id === activeFace.id} $active={face.id === activeFace.id} key={face.id} onClick={() => setActiveFaceIndex(index)} type="button">
@@ -63,8 +74,8 @@ export function BinderWorkspace() {
       </HistoryControls>
       <CatalogSearch onSelectCard={handleCardSelected} />
       {selectedPlacementId ? <RemoveButton onClick={handleRemove} type="button">Eliminar colocación</RemoveButton> : null}
-      <PocketGrid aria-label="Bolsillos de la cara frontal">
-        {Array.from({ length: 9 }, (_, index) => {
+      <PocketGrid $columns={binder.template.columns} aria-label={`Bolsillos de la cara ${activeFace.side}`}>
+        {Array.from({ length: binder.template.columns * binder.template.rows }, (_, index) => {
           const pocketNumber = index + 1;
           const placement = placementByPocket.get(pocketNumber);
           const isOccupied = Boolean(placement);

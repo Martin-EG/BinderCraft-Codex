@@ -6,11 +6,10 @@ import type { CatalogCard } from '@bindercraft/catalog';
 import { createBinder, movePlacement, placeCard } from '@bindercraft/domain';
 import type { PocketPlacement } from '@bindercraft/domain';
 
-const binder = createBinder('demo-binder', 'My Binder', 'standard-9');
-const storageKey = `bindercraft:${binder.id}:placements`;
-
-export function useBinderPlacements() {
+export function useBinderPlacements(templateKey = 'standard-9', leafCount = 1) {
   const [activeFaceIndex, setActiveFaceIndex] = useState(0);
+  const binder = useMemo(() => createBinder('demo-binder', 'My Binder', templateKey, leafCount), [leafCount, templateKey]);
+  const storageKey = `bindercraft:${binder.id}:${binder.template.key}:${leafCount}:placements`;
   const [placements, setPlacements] = useState<PocketPlacement[]>([]);
   const [past, setPast] = useState<PocketPlacement[][]>([]);
   const [future, setFuture] = useState<PocketPlacement[][]>([]);
@@ -18,6 +17,11 @@ export function useBinderPlacements() {
   const [storageStatus, setStorageStatus] = useState<'idle' | 'saved' | 'error'>('idle');
 
   useEffect(() => {
+    setPlacements([]);
+    setPast([]);
+    setFuture([]);
+    setIsHydrated(false);
+
     try {
       const storedPlacements = window.localStorage.getItem(storageKey);
       if (storedPlacements) setPlacements(JSON.parse(storedPlacements) as PocketPlacement[]);
@@ -26,7 +30,7 @@ export function useBinderPlacements() {
     } finally {
       setIsHydrated(true);
     }
-  }, []);
+  }, [storageKey]);
 
   useEffect(() => {
     if (!isHydrated) return;
@@ -37,7 +41,7 @@ export function useBinderPlacements() {
     } catch {
       setStorageStatus('error');
     }
-  }, [isHydrated, placements]);
+  }, [isHydrated, placements, storageKey]);
 
   const updatePlacements = (update: (current: PocketPlacement[]) => PocketPlacement[]) => {
     setPlacements((current) => {
@@ -94,7 +98,7 @@ export function useBinderPlacements() {
     setPlacements(next);
   };
 
-  const activeFace = binder.faces[activeFaceIndex]!;
+  const activeFace = binder.faces[activeFaceIndex] ?? binder.faces[0]!;
   const placementByPocket = useMemo(
     () => new Map(placements.filter((placement) => placement.faceId === activeFace.id).map((placement) => [placement.pocketNumber, placement])),
     [activeFace.id, placements],

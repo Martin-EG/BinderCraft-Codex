@@ -65,9 +65,9 @@ export const HistoryButton = styled.button`
   }
 `;
 
-export const PocketGrid = styled.div`
+export const PocketGrid = styled.div<{ $columns: number }>`
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(${({ $columns }) => $columns}, 1fr);
   gap: ${theme.spacing.sm};
   max-width: ${theme.layout.previewMaxWidth};
   padding: ${theme.spacing.md};
