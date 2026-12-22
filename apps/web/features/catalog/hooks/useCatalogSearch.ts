@@ -2,10 +2,9 @@
 
 import { useCallback, useState } from 'react';
 
-import { TcgDexCatalogProvider } from '@bindercraft/catalog';
 import type { CatalogCard } from '@bindercraft/catalog';
 
-const provider = new TcgDexCatalogProvider();
+import { searchCatalogCards } from '../data/searchCatalogCards';
 
 interface CatalogSearchState {
   cards: CatalogCard[];
@@ -29,7 +28,7 @@ export function useCatalogSearch() {
     setState((current) => ({ ...current, error: null, isLoading: true, hasSearched: true }));
 
     try {
-      const result = await provider.search({ name: normalizedName, pageSize: 12 });
+      const result = await searchCatalogCards({ name: normalizedName, pageSize: 12 });
       setState({ cards: result.cards, error: null, isLoading: false, hasSearched: true });
     } catch {
       setState({ cards: [], error: 'No se pudo consultar el catálogo. Inténtalo de nuevo.', isLoading: false, hasSearched: true });

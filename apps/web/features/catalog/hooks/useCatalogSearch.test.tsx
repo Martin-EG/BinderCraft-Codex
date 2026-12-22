@@ -5,12 +5,8 @@ import { useCatalogSearch } from './useCatalogSearch';
 
 const search = vi.hoisted(() => vi.fn());
 
-vi.mock('@bindercraft/catalog', () => ({
-  TcgDexCatalogProvider: class {
-    search(...args: unknown[]) {
-      return search(...args);
-    }
-  },
+vi.mock('../data/searchCatalogCards', () => ({
+  searchCatalogCards: (...args: unknown[]) => search(...args),
 }));
 
 describe('useCatalogSearch', () => {
