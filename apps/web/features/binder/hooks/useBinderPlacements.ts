@@ -10,6 +10,7 @@ const binder = createBinder('demo-binder', 'My Binder', 'standard-9');
 const storageKey = `bindercraft:${binder.id}:placements`;
 
 export function useBinderPlacements() {
+  const [activeFaceIndex, setActiveFaceIndex] = useState(0);
   const [placements, setPlacements] = useState<PocketPlacement[]>([]);
   const [isHydrated, setIsHydrated] = useState(false);
   const [storageStatus, setStorageStatus] = useState<'idle' | 'saved' | 'error'>('idle');
@@ -65,11 +66,11 @@ export function useBinderPlacements() {
     setPlacements((current) => current.filter((placement) => placement.id !== placementId));
   };
 
-  const activeFace = binder.faces[0]!;
+  const activeFace = binder.faces[activeFaceIndex]!;
   const placementByPocket = useMemo(
     () => new Map(placements.filter((placement) => placement.faceId === activeFace.id).map((placement) => [placement.pocketNumber, placement])),
     [activeFace.id, placements],
   );
 
-  return { activeFace, binder, moveCard, placeSelectedCard, placementByPocket, removeCard, storageStatus };
+  return { activeFace, binder, moveCard, placeSelectedCard, placementByPocket, removeCard, setActiveFaceIndex, storageStatus };
 }

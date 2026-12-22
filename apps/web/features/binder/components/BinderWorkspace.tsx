@@ -6,12 +6,12 @@ import type { CatalogCard } from '@bindercraft/catalog';
 
 import { CatalogSearch } from '../../catalog/components/CatalogSearch';
 import { useBinderPlacements } from '../hooks/useBinderPlacements';
-import { PocketButton, PocketGrid, PocketImage, RemoveButton, SaveStatus, SelectedCard, Workspace, WorkspaceHeading } from './BinderWorkspace.styles';
+import { FaceButton, FaceSwitcher, PocketButton, PocketGrid, PocketImage, RemoveButton, SaveStatus, SelectedCard, Workspace, WorkspaceHeading } from './BinderWorkspace.styles';
 
 export function BinderWorkspace() {
   const [selectedCard, setSelectedCard] = useState<CatalogCard | null>(null);
   const [selectedPlacementId, setSelectedPlacementId] = useState<string | null>(null);
-  const { activeFace, moveCard, placeSelectedCard, placementByPocket, removeCard, storageStatus } = useBinderPlacements();
+  const { activeFace, binder, moveCard, placeSelectedCard, placementByPocket, removeCard, setActiveFaceIndex, storageStatus } = useBinderPlacements();
 
   const handlePocketClick = (pocketNumber: number) => {
     const targetPlacement = placementByPocket.get(pocketNumber);
@@ -50,6 +50,13 @@ export function BinderWorkspace() {
           {' '}<SaveStatus>{storageStatus === 'error' ? 'No se pudo guardar' : storageStatus === 'saved' ? 'Guardado local' : 'Preparando guardado…'}</SaveStatus>
         </SelectedCard>
       </WorkspaceHeading>
+      <FaceSwitcher aria-label="Seleccionar cara del binder">
+        {binder.faces.slice(0, 2).map((face, index) => (
+          <FaceButton $active={face.id === activeFace.id} key={face.id} onClick={() => setActiveFaceIndex(index)} type="button">
+            Cara {face.side === 'front' ? 'frontal' : 'trasera'}
+          </FaceButton>
+        ))}
+      </FaceSwitcher>
       <CatalogSearch onSelectCard={handleCardSelected} />
       {selectedPlacementId ? <RemoveButton onClick={handleRemove} type="button">Eliminar colocación</RemoveButton> : null}
       <PocketGrid aria-label="Bolsillos de la cara frontal">

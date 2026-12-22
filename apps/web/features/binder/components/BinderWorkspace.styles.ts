@@ -30,6 +30,21 @@ export const SaveStatus = styled.span`
   font-size: 0.75rem;
 `;
 
+export const FaceSwitcher = styled.div`
+  display: flex;
+  gap: ${theme.spacing.sm};
+`;
+
+export const FaceButton = styled.button<{ $active: boolean }>`
+  padding: ${theme.spacing.sm} ${theme.spacing.md};
+  border: 1px solid ${theme.colors.border};
+  border-radius: ${theme.radius.sm};
+  background: ${({ $active }) => ($active ? theme.colors.accent : theme.colors.surface)};
+  color: ${({ $active }) => ($active ? theme.colors.accentContrast : theme.colors.textPrimary)};
+  cursor: pointer;
+  font-family: Arial, sans-serif;
+`;
+
 export const PocketGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(3, 1fr);
