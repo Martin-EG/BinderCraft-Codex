@@ -6,12 +6,12 @@ import type { CatalogCard } from '@bindercraft/catalog';
 
 import { CatalogSearch } from '../../catalog/components/CatalogSearch';
 import { useBinderPlacements } from '../hooks/useBinderPlacements';
-import { FaceButton, FaceSwitcher, PocketButton, PocketGrid, PocketImage, RemoveButton, SaveStatus, SelectedCard, Workspace, WorkspaceHeading } from './BinderWorkspace.styles';
+import { FaceButton, FaceSwitcher, HistoryButton, HistoryControls, PocketButton, PocketGrid, PocketImage, RemoveButton, SaveStatus, SelectedCard, Workspace, WorkspaceHeading } from './BinderWorkspace.styles';
 
 export function BinderWorkspace() {
   const [selectedCard, setSelectedCard] = useState<CatalogCard | null>(null);
   const [selectedPlacementId, setSelectedPlacementId] = useState<string | null>(null);
-  const { activeFace, binder, moveCard, placeSelectedCard, placementByPocket, removeCard, setActiveFaceIndex, storageStatus } = useBinderPlacements();
+  const { activeFace, binder, canRedo, canUndo, moveCard, placeSelectedCard, placementByPocket, redo, removeCard, setActiveFaceIndex, storageStatus, undo } = useBinderPlacements();
 
   const handlePocketClick = (pocketNumber: number) => {
     const targetPlacement = placementByPocket.get(pocketNumber);
@@ -57,6 +57,10 @@ export function BinderWorkspace() {
           </FaceButton>
         ))}
       </FaceSwitcher>
+      <HistoryControls aria-label="Historial de edición">
+        <HistoryButton disabled={!canUndo} onClick={undo} type="button">Deshacer</HistoryButton>
+        <HistoryButton disabled={!canRedo} onClick={redo} type="button">Rehacer</HistoryButton>
+      </HistoryControls>
       <CatalogSearch onSelectCard={handleCardSelected} />
       {selectedPlacementId ? <RemoveButton onClick={handleRemove} type="button">Eliminar colocación</RemoveButton> : null}
       <PocketGrid aria-label="Bolsillos de la cara frontal">

@@ -45,6 +45,26 @@ export const FaceButton = styled.button<{ $active: boolean }>`
   font-family: Arial, sans-serif;
 `;
 
+export const HistoryControls = styled.div`
+  display: flex;
+  gap: ${theme.spacing.sm};
+`;
+
+export const HistoryButton = styled.button`
+  padding: ${theme.spacing.sm} ${theme.spacing.md};
+  border: 1px solid ${theme.colors.border};
+  border-radius: ${theme.radius.sm};
+  background: ${theme.colors.surface};
+  color: ${theme.colors.textPrimary};
+  cursor: pointer;
+  font-family: Arial, sans-serif;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+`;
+
 export const PocketGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(3, 1fr);

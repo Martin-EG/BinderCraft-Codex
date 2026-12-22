@@ -12,6 +12,8 @@ const storageKey = `bindercraft:${binder.id}:placements`;
 export function useBinderPlacements() {
   const [activeFaceIndex, setActiveFaceIndex] = useState(0);
   const [placements, setPlacements] = useState<PocketPlacement[]>([]);
+  const [past, setPast] = useState<PocketPlacement[][]>([]);
+  const [future, setFuture] = useState<PocketPlacement[][]>([]);
   const [isHydrated, setIsHydrated] = useState(false);
   const [storageStatus, setStorageStatus] = useState<'idle' | 'saved' | 'error'>('idle');
 
@@ -37,6 +39,16 @@ export function useBinderPlacements() {
     }
   }, [isHydrated, placements]);
 
+  const updatePlacements = (update: (current: PocketPlacement[]) => PocketPlacement[]) => {
+    setPlacements((current) => {
+      const next = update(current);
+      if (JSON.stringify(next) === JSON.stringify(current)) return current;
+      setPast((history) => [...history, current]);
+      setFuture([]);
+      return next;
+    });
+  };
+
   const placeSelectedCard = (card: CatalogCard, faceId: string, pocketNumber: number) => {
     const placement: PocketPlacement = {
       id: `${card.id}-${faceId}-${pocketNumber}`,
@@ -46,7 +58,7 @@ export function useBinderPlacements() {
     };
 
     try {
-      setPlacements((current) => placeCard(binder, current, placement));
+      updatePlacements((current) => placeCard(binder, current, placement));
       return true;
     } catch {
       return false;
@@ -55,7 +67,7 @@ export function useBinderPlacements() {
 
   const moveCard = (placementId: string, faceId: string, pocketNumber: number) => {
     try {
-      setPlacements((current) => movePlacement(binder, current, placementId, faceId, pocketNumber));
+      updatePlacements((current) => movePlacement(binder, current, placementId, faceId, pocketNumber));
       return true;
     } catch {
       return false;
@@ -63,7 +75,23 @@ export function useBinderPlacements() {
   };
 
   const removeCard = (placementId: string) => {
-    setPlacements((current) => current.filter((placement) => placement.id !== placementId));
+    updatePlacements((current) => current.filter((placement) => placement.id !== placementId));
+  };
+
+  const undo = () => {
+    const previous = past.at(-1);
+    if (!previous) return;
+    setPast((history) => history.slice(0, -1));
+    setFuture((history) => [placements, ...history]);
+    setPlacements(previous);
+  };
+
+  const redo = () => {
+    const next = future[0];
+    if (!next) return;
+    setFuture((history) => history.slice(1));
+    setPast((history) => [...history, placements]);
+    setPlacements(next);
   };
 
   const activeFace = binder.faces[activeFaceIndex]!;
@@ -72,5 +100,5 @@ export function useBinderPlacements() {
     [activeFace.id, placements],
   );
 
-  return { activeFace, binder, moveCard, placeSelectedCard, placementByPocket, removeCard, setActiveFaceIndex, storageStatus };
+  return { activeFace, binder, canRedo: future.length > 0, canUndo: past.length > 0, moveCard, placeSelectedCard, placementByPocket, redo, removeCard, setActiveFaceIndex, storageStatus, undo };
 }
