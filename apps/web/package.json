@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@bindercraft/catalog": "workspace:*",
+    "@bindercraft/domain": "workspace:*",
     "@bindercraft/geometry": "workspace:*",
     "@bindercraft/ui": "workspace:*",
     "next": "^15.1.3",

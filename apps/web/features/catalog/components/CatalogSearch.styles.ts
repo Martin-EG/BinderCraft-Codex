@@ -58,6 +58,18 @@ export const ResultCard = styled.li`
   font-family: Arial, sans-serif;
 `;
 
+export const SelectCardButton = styled.button`
+  display: grid;
+  flex: 1;
+  gap: ${theme.spacing.xs};
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+`;
+
 export const CardImage = styled.img`
   width: 3.5rem;
   aspect-ratio: 2.5 / 3.5;

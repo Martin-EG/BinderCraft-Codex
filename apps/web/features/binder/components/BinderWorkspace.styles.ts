@@ -1,0 +1,56 @@
+import styled from 'styled-components';
+
+import { createTheme } from '@bindercraft/ui';
+
+const theme = createTheme('light');
+
+export const Workspace = styled.section`
+  display: grid;
+  gap: ${theme.spacing.lg};
+  margin-top: ${theme.spacing.xl};
+`;
+
+export const WorkspaceHeading = styled.div`
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: ${theme.spacing.md};
+  font-family: Arial, sans-serif;
+`;
+
+export const SelectedCard = styled.p`
+  margin: 0;
+  color: ${theme.colors.textSecondary};
+  font-size: 0.875rem;
+`;
+
+export const PocketGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: ${theme.spacing.sm};
+  max-width: ${theme.layout.previewMaxWidth};
+  padding: ${theme.spacing.md};
+  border: 1px solid ${theme.colors.border};
+  border-radius: ${theme.radius.lg};
+  background: ${theme.colors.surface};
+`;
+
+export const PocketButton = styled.button<{ $occupied: boolean }>`
+  display: grid;
+  aspect-ratio: 2.5 / 3.5;
+  place-items: center;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid ${theme.colors.border};
+  border-radius: ${theme.radius.sm};
+  background: ${({ $occupied }) => ($occupied ? theme.colors.accent : theme.colors.background)};
+  color: ${({ $occupied }) => ($occupied ? theme.colors.accentContrast : theme.colors.textSecondary)};
+  cursor: pointer;
+  font-family: Arial, sans-serif;
+`;
+
+export const PocketImage = styled.img`
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+`;

@@ -2,6 +2,8 @@
 
 import { FormEvent, useState } from 'react';
 
+import type { CatalogCard } from '@bindercraft/catalog';
+
 import { useCatalogSearch } from '../hooks/useCatalogSearch';
 import {
   CardDetails,
@@ -14,10 +16,15 @@ import {
   SearchForm,
   SearchInput,
   SearchSection,
+  SelectCardButton,
   StatusMessage,
 } from './CatalogSearch.styles';
 
-export function CatalogSearch() {
+interface CatalogSearchProps {
+  onSelectCard?: (card: CatalogCard) => void;
+}
+
+export function CatalogSearch({ onSelectCard }: CatalogSearchProps) {
   const [query, setQuery] = useState('');
   const { cards, error, hasSearched, isLoading, search } = useCatalogSearch();
 
@@ -53,11 +60,13 @@ export function CatalogSearch() {
         <Results aria-label="Resultados de cartas">
           {cards.map((card) => (
             <ResultCard key={card.id}>
-              {card.imageUrl ? <CardImage alt="" src={card.imageUrl} /> : null}
-              <CardDetails>
-                <CardName>{card.name}</CardName>
-                <CardMeta>{card.setId ?? 'Set desconocido'} · {card.collectorNumber ?? 'Sin número'}</CardMeta>
-              </CardDetails>
+              <SelectCardButton onClick={() => onSelectCard?.(card)} type="button">
+                {card.imageUrl ? <CardImage alt="" src={card.imageUrl} /> : null}
+                <CardDetails>
+                  <CardName>{card.name}</CardName>
+                  <CardMeta>{card.setId ?? 'Set desconocido'} · {card.collectorNumber ?? 'Sin número'}</CardMeta>
+                </CardDetails>
+              </SelectCardButton>
             </ResultCard>
           ))}
         </Results>

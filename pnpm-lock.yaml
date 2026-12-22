@@ -13,6 +13,9 @@ importers:
       '@bindercraft/catalog':
         specifier: workspace:*
         version: link:../../packages/catalog
+      '@bindercraft/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
       '@bindercraft/geometry':
         specifier: workspace:*
         version: link:../../packages/geometry
